@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rox City Sistema SDR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="config.js"></script>
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main class="login" id="login" hidden>
+  <form class="login-card" id="login-form">
+    <div class="brand"><span class="brand-mark">R</span><p class="brand-name">Rox City<span>Sistema SDR</span></p></div>
+    <p class="note">Entre com o seu e-mail liberado. Vamos enviar um link de acesso para ele.</p>
+    <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="voce@empresa.com" required></label>
+    <button class="btn" type="submit">Entrar</button>
+    <p class="msg" data-lmsg="enviando" hidden>Verificando…</p>
+    <p class="msg is-ok" data-lmsg="enviado" hidden>Pronto! Abra o seu e-mail e clique no link de acesso. Pode fechar esta aba.</p>
+    <p class="msg is-bad" data-lmsg="negado" hidden>Este e-mail não está liberado. Peça acesso ao administrador.</p>
+    <p class="msg is-bad" data-lmsg="erro" hidden>Não foi possível enviar o link agora. Tente de novo em alguns minutos.</p>
+    <p class="msg is-bad" data-lmsg="config" hidden>O sistema ainda está sendo configurado.</p>
+  </form>
+</main>
+
+<!-- ============ APP ============ -->
+<div class="sdr" id="app" hidden>
+  <div class="topbar"><span>Conectado como <b id="me-email">—</b> · <span id="me-papel">—</span></span><button class="btn-ghost btn-sm" id="logout" type="button">Sair</button></div>
+
+  <header>
+    <div class="head-row"><h1 class="sdr-title">Rox City · Sistema SDR</h1><button type="button" class="btn btn-lg admin-only" data-open-modal>+ Registrar dia</button></div>
+    <div class="sdr-sub">
+      <label class="day-pick">Mês <select class="day-select" id="sel-mes" aria-label="Mês exibido"></select></label> ·
+      <label class="day-pick">Dia <select class="day-select" id="sel-dia" aria-label="Dia exibido"></select></label> ·
+      <span><span data-v="time.closers" data-f="int">—</span> closers · <span data-v="time.sdrs" data-f="int">—</span> SDRs</span>
+    </div>
+    <p class="sdr-lede">Em <b data-v="ultimo.data" data-f="date">—</b>, o time agendou <b data-v="ultimo.agendados" data-f="int">—</b> reuniões, <b data-v="ultimo.pct_meta" data-f="pct" data-tone="meta">—</b> da meta de <b data-v="ultimo.meta" data-f="int">—</b>.
+      <span data-variant="abaixo" hidden>Sobraram <b data-v="ultimo.vagas_ociosas" data-f="int" data-tone="vagas">—</b> vagas ociosas na agenda dos closers.</span>
+      <span data-variant="meta" hidden>Meta batida; faltaram <b data-v="ultimo.vagas_ate_super" data-f="int">—</b> para a super meta.</span>
+      <span data-variant="super" hidden>Super meta batida: closers na capacidade cheia.</span>
+    </p>
+  </header>
+
+  <p class="sec-h">Visão do mês · <span class="sec-strong" data-v="mes.rotulo">—</span> · <span data-v="mes.dias" data-f="int">—</span> dias registrados</p>
+  <section class="kpis kpis-mes">
+    <div class="k"><span class="k-label">Leads captados no mês</span><span class="k-val" data-v="mes.leads" data-f="int">—</span><span class="k-sub"><span data-v="mes.media_leads" data-f="dec1">—</span> por dia · <span data-v="mes.nao_mql" data-f="int">—</span> não MQL</span></div>
+    <div class="k"><span class="k-label">MQLs no mês</span><span class="k-val c-pink" data-v="mes.mql" data-f="int">—</span><span class="k-sub"><span data-v="mes.pct_mql" data-f="pct">—</span> dos leads</span></div>
+    <div class="k"><span class="k-label">Agendamentos no mês</span><span class="k-val" data-v="mes.agendados" data-f="int" data-tone="agend">—</span><span class="k-sub">Meta <span data-v="mes.meta" data-f="int">—</span> · super <span data-v="mes.super_meta" data-f="int">—</span></span></div>
+    <div class="k"><span class="k-label">% da meta no mês</span><span class="k-val" data-v="mes.pct_meta" data-f="pct" data-tone="meta">—</span><span class="k-sub"><span data-v="mes.pct_super" data-f="pct">—</span> da super meta</span></div>
+    <div class="k"><span class="k-label">Ociosidade dos closers no mês</span><span class="k-val" data-v="mes.ociosidade" data-f="pct" data-tone="ocio">—</span><span class="k-sub"><span data-v="mes.vagas_ociosas" data-f="int">—</span> vagas livres somadas</span></div>
+    <div class="k"><span class="k-label">Conversão MQL → agendamento</span><span class="k-val c-violet" data-v="mes.conv_mql" data-f="pct">—</span><span class="k-sub">Agendamentos ÷ MQLs do mês</span></div>
+    <div class="k"><span class="k-label">Agendamentos por SDR / dia</span><span class="k-val c-yellow" data-v="mes.media_sdr_dia" data-f="dec1">—</span><span class="k-sub">Meta <span data-v="time.meta_sdr" data-f="dec1">—</span> por SDR</span></div>
+    <div class="k"><span class="k-label">Reuniões por closer / dia</span><span class="k-val c-blue" data-v="mes.por_closer_dia" data-f="dec1">—</span><span class="k-sub">Meta <span data-v="time.meta_closer" data-f="int">—</span> · capacidade cheia <span data-v="time.super_closer" data-f="int">—</span></span></div>
+  </section>
+
+  <p class="sec-h">Visão do dia · <span class="sec-strong" data-v="ultimo.data" data-f="date">—</span></p>
+  <section class="kpis">
+    <div class="k"><span class="k-label">Leads captados</span><span class="k-val" data-v="ultimo.leads" data-f="int">—</span><span class="k-sub"><span data-v="ultimo.nao_mql" data-f="int">—</span> não MQL</span></div>
+    <div class="k"><span class="k-label">MQLs</span><span class="k-val c-pink" data-v="ultimo.mql" data-f="int">—</span><span class="k-sub"><span data-v="ultimo.pct_mql" data-f="pct">—</span> dos leads</span></div>
+    <div class="k"><span class="k-label">Agendamentos</span><span class="k-val" data-v="ultimo.agendados" data-f="int" data-tone="agend">—</span><span class="k-sub">Meta <span data-v="ultimo.meta" data-f="int">—</span> · super <span data-v="ultimo.super_meta" data-f="int">—</span></span></div>
+    <div class="k"><span class="k-label">% da meta</span><span class="k-val" data-v="ultimo.pct_meta" data-f="pct" data-tone="meta">—</span><span class="k-sub"><span data-v="ultimo.pct_super" data-f="pct">—</span> da super meta</span></div>
+    <div class="k"><span class="k-label">Ociosidade dos closers</span><span class="k-val" data-v="ultimo.ociosidade" data-f="pct" data-tone="ocio">—</span><span class="k-sub"><span data-v="ultimo.vagas_ociosas" data-f="int">—</span> vagas livres na agenda</span></div>
+    <div class="k"><span class="k-label">Conversão MQL → agendamento</span><span class="k-val c-violet" data-v="ultimo.conv_mql" data-f="pct">—</span><span class="k-sub">Agendamentos ÷ MQLs do dia</span></div>
+    <div class="k"><span class="k-label">Meta por SDR / dia</span><span class="k-val c-yellow" data-v="time.meta_sdr" data-f="dec1">—</span><span class="k-sub">Super meta: <span data-v="time.super_sdr" data-f="dec1">—</span> por SDR</span></div>
+    <div class="k"><span class="k-label">Reuniões por closer</span><span class="k-val c-blue" data-v="ultimo.por_closer" data-f="dec1">—</span><span class="k-sub">Meta <span data-v="time.meta_closer" data-f="int">—</span> · capacidade cheia <span data-v="time.super_closer" data-f="int">—</span></span></div>
+  </section>
+
+  <section class="row2">
+    <div class="box">
+      <div class="head-row">
+        <div><h2 class="box-h">Capacidade dos closers</h2><p class="box-sub">Mostrando: <b class="sec-strong" data-v="cap.rotulo">—</b></p></div>
+        <div class="card-filter"><input type="date" class="mini-date" data-filter="cap" aria-label="Escolher um dia para a capacidade"><button type="button" class="btn-ghost btn-sm" data-clear="cap">Mês inteiro</button></div>
+      </div>
+      <div class="box-body">
+        <p class="big"><span data-v="cap.agendados" data-f="int" data-tone="agend">—</span> <small>de <span data-v="cap.meta" data-f="int">—</span> na meta · <span data-v="cap.super_meta" data-f="int">—</span> na super meta</small></p>
+        <div class="gauge" id="gauge"></div>
+        <p class="box-sub"><b class="sec-strong" data-v="cap.por_closer" data-f="dec1">—</b> reuniões por closer por dia · <b data-v="cap.vagas_ociosas" data-f="int" data-tone="vagas">—</b> vagas ociosas. Faixa listrada: capacidade cheia.</p>
+      </div>
+    </div>
+    <div class="box">
+      <div class="head-row">
+        <div><h2 class="box-h">Funil vs o necessário para a meta</h2><p class="box-sub">Mostrando: <b class="sec-strong" data-v="fun.rotulo">—</b></p></div>
+        <div class="card-filter"><input type="date" class="mini-date" data-filter="fun" aria-label="Escolher um dia para o funil"><button type="button" class="btn-ghost btn-sm" data-clear="fun">Mês inteiro</button></div>
+      </div>
+      <div class="box-body">
+        <div class="hb"><span class="hb-name">Leads</span><div class="hb-track" data-bar="fun.leads|fun.leads_nec|orange"></div><span class="hb-val"><span data-v="fun.leads" data-f="int">—</span> <small>/ <span data-v="fun.leads_nec" data-f="int">—</span></small></span></div>
+        <div class="hb"><span class="hb-name">MQLs</span><div class="hb-track" data-bar="fun.mql|fun.mql_nec|pink"></div><span class="hb-val"><span data-v="fun.mql" data-f="int">—</span> <small>/ <span data-v="fun.mql_nec" data-f="int">—</span></small></span></div>
+        <div class="hb"><span class="hb-name">Agendamentos</span><div class="hb-track" data-bar="fun.agendados|fun.meta|violet"></div><span class="hb-val"><span data-v="fun.agendados" data-f="int">—</span> <small>/ <span data-v="fun.meta" data-f="int">—</span></small></span></div>
+        <p class="box-sub" style="margin-top:12px">Barra: realizado. Traço branco: o necessário, na conversão e na taxa de MQL do mês.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2 class="box-h">Plano para bater a meta</h2>
+    <p class="box-sub">Quatro alavancas, calculadas com a média dos <span data-v="periodo.dias" data-f="int">—</span> dias registrados. Basta uma delas, ou uma combinação, para fechar a conta.</p>
+    <div class="plan">
+      <div class="pc" style="--c:var(--orange)">
+        <span class="pc-n">1</span><p class="pc-t">Volume de MQL</p>
+        <p class="pc-p" data-pvar="vol-falta" hidden>Precisa de <b data-v="periodo.mql_nec_meta" data-f="int">—</b> MQLs por dia (hoje <b data-v="periodo.media_mql" data-f="dec1">—</b>): mais <b data-v="periodo.gap_mql_meta" data-f="int">—</b> por dia, ou cerca de <b data-v="periodo.leads_nec_meta" data-f="int">—</b> leads por dia mantendo a taxa de MQL. Para a super meta: <b data-v="periodo.mql_nec_super" data-f="int">—</b> MQLs (<b data-v="periodo.leads_nec_super" data-f="int">—</b> leads).</p>
+        <p class="pc-p" data-pvar="vol-ok" hidden>O volume de MQL já sustenta a meta. Para a super meta são <b data-v="periodo.mql_nec_super" data-f="int">—</b> MQLs por dia.</p>
+      </div>
+      <div class="pc" style="--c:var(--pink)">
+        <span class="pc-n">2</span><p class="pc-t">Qualidade do lead</p>
+        <p class="pc-p" data-pvar="qual-ok" hidden>Com os mesmos <b data-v="periodo.media_leads" data-f="dec1">—</b> leads por dia, a taxa de MQL precisaria ir de <b data-v="periodo.pct_mql" data-f="pct">—</b> para <b data-v="periodo.pct_mql_nec" data-f="pct">—</b>. Revise segmentação, criativos e formulário para filtrar melhor.</p>
+        <p class="pc-p" data-pvar="qual-no" hidden>Só qualidade não fecha a conta: mesmo com 100% de MQL, <b data-v="periodo.media_leads" data-f="dec1">—</b> leads por dia não bastam. Precisa de mais volume.</p>
+      </div>
+      <div class="pc" style="--c:var(--violet)">
+        <span class="pc-n">3</span><p class="pc-t">Conversão dos SDRs</p>
+        <p class="pc-p" data-pvar="conv-ok" hidden>Com <b data-v="periodo.media_mql" data-f="dec1">—</b> MQLs por dia, os SDRs teriam que converter <b data-v="periodo.conv_nec" data-f="pct">—</b> em agendamento (hoje <b data-v="periodo.conv_mql" data-f="pct">—</b>). Foque em tempo de resposta e cadência de follow-up.</p>
+        <p class="pc-p" data-pvar="conv-no" hidden>Com <b data-v="periodo.media_mql" data-f="dec1">—</b> MQLs por dia, nem convertendo 100% chega na meta. A conversão já está em <b data-v="periodo.conv_mql" data-f="pct">—</b>: o gargalo é volume de MQL, não os SDRs.</p>
+      </div>
+      <div class="pc" style="--c:var(--yellow)">
+        <span class="pc-n">4</span><p class="pc-t">Meta individual dos SDRs</p>
+        <p class="pc-p">Cada um dos <b data-v="time.sdrs" data-f="int">—</b> SDRs precisa agendar <b data-v="time.meta_sdr" data-f="dec1">—</b> por dia para a meta e <b data-v="time.super_sdr" data-f="dec1">—</b> para a super meta. A média hoje é <b data-v="periodo.media_agend_sdr" data-f="dec1">—</b> por SDR.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row2">
+    <div class="box">
+      <h2 class="box-h">Agendamentos por SDR no mês</h2>
+      <p class="box-sub">Acumulado do mês. Traço branco: meta acumulada de cada SDR.</p>
+      <div class="box-body" id="sdr-bars"></div>
+      <div class="hb-foot"><span>Meta acumulada por SDR: <b data-v="mes.meta_sdr_mes" data-f="dec1">—</b></span><span>Total do time: <b data-v="mes.agendados" data-f="int">—</b> de <b data-v="mes.meta" data-f="int">—</b></span></div>
+    </div>
+    <div class="box">
+      <h2 class="box-h">Agendamentos por dia</h2>
+      <div class="legend"><span><i class="sw" style="background:var(--orange)"></i>Abaixo da meta</span><span><i class="sw" style="background:var(--green)"></i>Meta</span><span><i class="sw" style="background:var(--violet)"></i>Super meta</span></div>
+      <div class="chart" id="chart-agend"></div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2 class="box-h">Leads captados por dia</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--pink)"></i>MQL</span><span><i class="sw" style="background:#4b3a6b"></i>Não MQL</span><span><i class="sw-line" style="border-color:var(--yellow)"></i>MQLs necessários para a meta</span></div>
+    <div class="chart" id="chart-leads"></div>
+  </section>
+
+  <section class="box">
+    <h2 class="box-h">Histórico acumulado do mês</h2>
+    <p class="box-sub">Cada linha soma do primeiro dia do mês até aquele dia. "Agend. no dia" é só o dia.</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Dia</th><th>Agend. no dia</th><th>Leads acum.</th><th>MQL acum.</th><th>% MQL</th><th>Agend. acum.</th><th>Meta acum.</th><th>% meta</th><th>Vagas ociosas acum.</th><th>MQL → agend.</th></tr></thead>
+        <tbody id="t-hist"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="box admin-only">
+    <h2 class="box-h">Time</h2>
+    <p class="box-sub">Adicione ou remova closers e SDRs. A meta diária e a meta por SDR se recalculam sozinhas. Dias já registrados mantêm a meta da época.</p>
+    <div class="team">
+      <div>
+        <p class="team-h">Closers <span class="count" data-v="time.closers" data-f="int">—</span></p>
+        <div class="chips" data-team="closer"></div>
+        <form class="add" data-add="closer"><input name="nome" placeholder="Nome do closer" aria-label="Nome do closer" required><button class="btn" type="submit">+ Adicionar closer</button></form>
+      </div>
+      <div>
+        <p class="team-h">SDRs <span class="count" data-v="time.sdrs" data-f="int">—</span></p>
+        <div class="chips" data-team="sdr"></div>
+        <form class="add" data-add="sdr"><input name="nome" placeholder="Nome do SDR" aria-label="Nome do SDR" required><button class="btn" type="submit">+ Adicionar SDR</button></form>
+      </div>
+    </div>
+    <form class="metas" id="form-metas">
+      <label>Meta por closer / dia<input type="number" name="meta_closer" min="1" step="1" required></label>
+      <label>Super meta por closer / dia<input type="number" name="super_closer" min="1" step="1" required></label>
+      <button class="btn" type="submit">Salvar metas</button>
+    </form>
+    <p class="msg is-ok" data-tmsg="ok" hidden>Salvo.</p>
+    <p class="msg is-bad" data-tmsg="erro" hidden>Não foi salvo. Tente de novo.</p>
+    <p class="msg is-bad" data-tmsg="invalido" hidden>A super meta precisa ser maior ou igual à meta.</p>
+  </section>
+
+  <section class="box admin-only">
+    <h2 class="box-h">Acessos</h2>
+    <p class="box-sub">Só os e-mails desta lista conseguem entrar. Leitor só vê o painel; admin também registra dias e muda time, metas e acessos.</p>
+    <div class="chips" id="acessos"></div>
+    <form class="add" id="form-acesso">
+      <input type="email" name="email" placeholder="email@empresa.com" aria-label="E-mail a liberar" required>
+      <select name="papel" aria-label="Papel"><option value="leitor">Leitor</option><option value="admin">Admin</option></select>
+      <button class="btn" type="submit">+ Liberar acesso</button>
+    </form>
+    <p class="msg is-ok" data-amsg="ok" hidden>Acesso atualizado.</p>
+    <p class="msg is-bad" data-amsg="erro" hidden>Não foi salvo. Tente de novo.</p>
+    <p class="msg is-bad" data-amsg="self" hidden>Você não pode remover o seu próprio acesso.</p>
+  </section>
+
+  <section class="box admin-only">
+    <div class="head-row">
+      <div><h2 class="box-h">Registrar um dia</h2><p class="box-sub">Cole o resumo do dia (MQL, Leads e o briefing dos SDRs). Reenviar um dia substitui o que estava salvo; o texto original e o histórico de alterações ficam guardados.</p></div>
+      <button type="button" class="btn btn-lg" data-open-modal>+ Registrar dia</button>
+    </div>
+  </section>
+
+  <details class="box">
+    <summary>Como os números são calculados</summary>
+    <ul class="notes">
+      <li>Meta diária = closers ativos × meta por closer; super meta = closers × super meta por closer. Cada dia guarda quantos closers havia quando foi registrado.</li>
+      <li>Agendamentos do dia = soma do briefing dos SDRs, incluindo reuniões marcadas para datas futuras.</li>
+      <li>Ociosidade = vagas não preenchidas até a meta ÷ meta. Acima da meta, é zero.</li>
+      <li>Conversão MQL → agendamento = agendamentos ÷ MQLs. É uma aproximação: um agendamento pode vir de um lead de outro dia.</li>
+      <li>MQLs necessários = meta ÷ conversão; leads necessários = MQLs necessários ÷ % de MQL.</li>
+      <li>Meta por SDR = meta diária ÷ SDRs ativos.</li>
+    </ul>
+  </details>
+</div>
+
+<!-- ============ MODAL ============ -->
+<dialog class="modal" id="modal-registrar" aria-labelledby="modal-title">
+  <div class="modal-head"><h2 class="box-h" id="modal-title">Registrar dia</h2><button type="button" class="x" data-close-modal aria-label="Fechar">×</button></div>
+  <p class="box-sub">Cole o texto do jeito que ele chega. O sistema identifica o dia, os leads, os MQLs e os agendamentos de cada SDR. Confira a prévia e salve.</p>
+  <textarea id="brief-text" aria-label="Resumo do dia" placeholder="02/12&#10;MQL 25&#10;Leads 35&#10;&#10;agendadas:&#10;lenize - 4 (1 pra janeiro)&#10;breno - 3&#10;fernando - 4"></textarea>
+  <div class="date-row"><label>Dia do registro <input type="date" id="brief-date" aria-label="Dia do registro"></label><span class="note">Preenchido pelo texto (ex.: 09/12, dia 1, 1º). Confira ou ajuste.</span></div>
+  <div class="prev" id="preview"></div>
+  <div class="modal-foot">
+    <p class="msg" data-mmsg="salvando" hidden>Salvando…</p>
+    <p class="msg is-ok" data-mmsg="ok" hidden>Dia salvo. O painel foi atualizado.</p>
+    <p class="msg is-bad" data-mmsg="erro" hidden>Não foi salvo. Tente de novo.</p>
+    <button type="button" class="btn-ghost" data-close-modal>Cancelar</button>
+    <button type="button" class="btn" id="brief-save" disabled>Salvar dia</button>
+  </div>
+</dialog>
+</body>
+</html>
