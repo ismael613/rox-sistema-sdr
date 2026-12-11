@@ -535,8 +535,10 @@ async function salvarDia() {
       r = await sb.from('agendamentos').upsert(rows);
       if (r.error) throw r.error;
       const ids = rows.map((x) => x.id);
-      const antigos = S.ag.filter((a) => a.data === p.data && !ids.includes(a.id)).map((a) => a.id);
-      if (antigos.length) { r = await sb.from('agendamentos').delete().in('id', antigos); if (r.error) throw r.error; }
+      // Nada é apagado: quem saiu do briefing fica com 0 naquele dia (o valor anterior fica no histórico)
+      const zerar = S.ag.filter((a) => a.data === p.data && !ids.includes(a.id) && Number(a.qtd))
+        .map((a) => ({ id: a.id, data: a.data, sdr: a.sdr, qtd: 0, obs: 'removido ao reenviar o dia', atualizado_em: agora }));
+      if (zerar.length) { r = await sb.from('agendamentos').upsert(zerar); if (r.error) throw r.error; }
     }
     await sb.from('registros_texto').insert({ data: p.data, texto: p.texto });
     showMsg('data-mmsg', 'ok');

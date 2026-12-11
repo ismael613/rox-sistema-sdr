@@ -1,6 +1,6 @@
-// Preenchido com os dados públicos do projeto Supabase (URL e chave "anon public").
-// A chave anon é feita para ficar no site; a proteção dos dados está nas regras do banco (RLS).
+// Dados públicos do projeto Supabase. A chave "publishable" foi feita para ficar no site;
+// quem protege os dados são as regras do banco (só e-mails liberados leem; só admin altera; nada é apagado).
 window.ROX_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://vdvfpjijnhdnuzljyzvh.supabase.co',
+  supabaseAnonKey: 'sb_publishable_z9PVzbmGsW6LykfzQDZndQ_kMpttOjz',
 };

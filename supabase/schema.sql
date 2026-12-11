@@ -1,5 +1,6 @@
 -- Rox City Sistema SDR — banco de dados (Supabase / Postgres)
--- Rode este arquivo uma vez no SQL Editor do Supabase.
+-- JÁ APLICADO no projeto vdvfpjijnhdnuzljyzvh em 11/12/2026 (migrações rox_sistema_sdr_inicial e fechar_funcoes_internas).
+-- Versão aplicada: dias, agendamentos, equipe e config NÃO têm regra de exclusão (ninguém apaga, só inclui e corrige).
 -- Tudo o que é preenchido fica salvo aqui, com histórico de alterações.
 
 -- ============================================================
