@@ -121,7 +121,7 @@ begin
 end $$;
 
 -- ============================================================
--- 3. Permissões (RLS): só e-mails liberados leem; só admin altera
+-- 3. Permissões (RLS): só e-mails liberados leem; só admin inclui/corrige; NINGUÉM apaga dados
 -- ============================================================
 alter table public.permitidos      enable row level security;
 alter table public.dias            enable row level security;
@@ -131,31 +131,32 @@ alter table public.config          enable row level security;
 alter table public.registros_texto enable row level security;
 alter table public.log_alteracoes  enable row level security;
 
-drop policy if exists ler_proprio on public.permitidos;
-create policy ler_proprio on public.permitidos for select to authenticated
-  using (email = public.email_atual() or public.eh_admin());
-drop policy if exists admin_altera on public.permitidos;
-create policy admin_altera on public.permitidos for all to authenticated
-  using (public.eh_admin()) with check (public.eh_admin());
+create policy ler_proprio on public.permitidos for select to authenticated using (email = public.email_atual() or public.eh_admin());
+create policy admin_inclui on public.permitidos for insert to authenticated with check (public.eh_admin());
+create policy admin_muda   on public.permitidos for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+create policy admin_remove on public.permitidos for delete to authenticated using (public.eh_admin());
 
-do $$
-declare t text;
-begin
-  foreach t in array array['dias', 'agendamentos', 'equipe', 'config'] loop
-    execute format('drop policy if exists ler on public.%I', t);
-    execute format('create policy ler on public.%I for select to authenticated using (public.eh_permitido())', t);
-    execute format('drop policy if exists admin_altera on public.%I', t);
-    execute format('create policy admin_altera on public.%I for all to authenticated using (public.eh_admin()) with check (public.eh_admin())', t);
-  end loop;
-end $$;
+create policy ler on public.dias         for select to authenticated using (public.eh_permitido());
+create policy ler on public.agendamentos for select to authenticated using (public.eh_permitido());
+create policy ler on public.equipe       for select to authenticated using (public.eh_permitido());
+create policy ler on public.config       for select to authenticated using (public.eh_permitido());
+create policy admin_inclui on public.dias         for insert to authenticated with check (public.eh_admin());
+create policy admin_inclui on public.agendamentos for insert to authenticated with check (public.eh_admin());
+create policy admin_inclui on public.equipe       for insert to authenticated with check (public.eh_admin());
+create policy admin_inclui on public.config       for insert to authenticated with check (public.eh_admin());
+create policy admin_corrige on public.dias         for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+create policy admin_corrige on public.agendamentos for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+create policy admin_corrige on public.equipe       for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+create policy admin_corrige on public.config       for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
 
-drop policy if exists admin_le on public.registros_texto;
-create policy admin_le on public.registros_texto for select to authenticated using (public.eh_admin());
-drop policy if exists admin_insere on public.registros_texto;
-create policy admin_insere on public.registros_texto for insert to authenticated with check (public.eh_admin());
+create policy admin_le     on public.registros_texto for select to authenticated using (public.eh_admin());
+create policy admin_inclui on public.registros_texto for insert to authenticated with check (public.eh_admin());
+create policy admin_le     on public.log_alteracoes  for select to authenticated using (public.eh_admin());
 
-drop policy if exists admin_le on public.log_alteracoes;
-create policy admin_le on public.log_alteracoes for select to authenticated using (public.eh_admin());
+revoke execute on function public.eh_admin() from public, anon;
+revoke execute on function public.eh_permitido() from public, anon;
+grant execute on function public.eh_admin() to authenticated;
+grant execute on function public.eh_permitido() to authenticated;
 
 -- Atualização ao vivo entre telas abertas
 do $$
